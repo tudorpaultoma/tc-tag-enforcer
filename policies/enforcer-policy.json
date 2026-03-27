@@ -5,8 +5,7 @@
       "effect": "allow",
       "action": [
         "tag:TagResources",
-        "tag:DescribeResourceTagsByResourceIds",
-        "tag:DescribeResourceTagsByResourceIdsEx"
+        "tag:DescribeResourceTagsByResourceIds"
       ],
       "resource": [
         "*"
@@ -16,6 +15,7 @@
       "effect": "allow",
       "action": [
         "cvm:DescribeInstances",
+        "cvm:DescribeDisks",
         "cvm:DescribeSnapshots",
         "cvm:DescribeAddresses"
       ],
@@ -41,16 +41,6 @@
       "effect": "allow",
       "action": [
         "clb:DescribeLoadBalancers"
-      ],
-      "resource": [
-        "*"
-      ]
-    },
-    {
-      "effect": "allow",
-      "action": [
-        "cbs:DescribeDisks",
-        "cbs:DescribeSnapshots"
       ],
       "resource": [
         "*"

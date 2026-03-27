@@ -108,7 +108,14 @@ def enforce_nat_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, in
             if key:
                 existing_tags[key] = val
 
-        missing = compute_missing_tags(existing_tags, default_tags)
+        created_time = getattr(nat, "CreatedTime", "") or "unknown"
+        required = {
+            **default_tags,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": created_time,
+        }
+
+        missing = compute_missing_tags(existing_tags, required)
         if not missing:
             continue
 
@@ -148,7 +155,14 @@ def enforce_nat_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, in
             if key:
                 existing_tags[key] = val
 
-        missing = compute_missing_tags(existing_tags, default_tags)
+        created_time = getattr(nat, "CreatedTime", "") or "unknown"
+        required = {
+            **default_tags,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": created_time,
+        }
+
+        missing = compute_missing_tags(existing_tags, required)
         if not missing:
             continue
 

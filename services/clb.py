@@ -67,7 +67,16 @@ def enforce_clb_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, in
             if key:
                 existing_tags[key] = val
 
-        missing = compute_missing_tags(existing_tags, default_tags)
+        # Extract real metadata
+        created_time = getattr(lb, "CreateTime", "") or "unknown"
+
+        required = {
+            **default_tags,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": created_time,
+        }
+
+        missing = compute_missing_tags(existing_tags, required)
         if not missing:
             continue
 

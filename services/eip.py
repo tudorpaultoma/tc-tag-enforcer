@@ -79,10 +79,13 @@ def enforce_eip_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, in
 
         eip_type = getattr(eip, "AddressType", "") or "EIP"
         instance_id = getattr(eip, "InstanceId", "") or ""
+        created_time = getattr(eip, "CreatedTime", "") or "unknown"
 
         required = {
             **default_tags,
             **EIP_EXTRA_TAGS,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": created_time,
             "TaggerType": eip_type,
             "TaggerLinkedResource": instance_id if instance_id else "NONE",
         }

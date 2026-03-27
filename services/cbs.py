@@ -82,10 +82,13 @@ def enforce_cbs_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, in
         disk_usage = getattr(disk, "DiskUsage", "") or "unknown"
         instance_id = getattr(disk, "InstanceId", "") or ""
         linked = "YES" if instance_id else "NO"
+        created_time = getattr(disk, "CreateTime", "") or "unknown"
 
         required = {
             **default_tags,
             **CBS_EXTRA_TAGS,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": created_time,
             "TaggerUsage": disk_usage.upper() if disk_usage else "unknown",
             "TaggerLinkedCVM": linked,
         }

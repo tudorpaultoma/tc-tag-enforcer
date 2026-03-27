@@ -80,9 +80,6 @@ def enforce_cvm_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, in
     scanned = len(instances)
     enforced = 0
 
-    # Merge CVM-specific extra tags with defaults
-    required = {**default_tags, **CVM_EXTRA_TAGS}
-
     for inst in instances:
         ins_id = getattr(inst, "InstanceId", "")
         if not ins_id:
@@ -96,6 +93,19 @@ def enforce_cvm_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, in
             val = getattr(t, "Value", "") or getattr(t, "TagValue", "")
             if key:
                 existing_tags[key] = val
+
+        # Extract real metadata for TaggerOwner and TaggerCreated
+        created_time = getattr(inst, "CreatedTime", "") or "unknown"
+        # CVM doesn't expose creator directly; use LoginSettings user or fallback
+        owner = getattr(inst, "CreatedBy", "") or "unknown"
+
+        # Build required tags with real values
+        required = {
+            **default_tags,
+            **CVM_EXTRA_TAGS,
+            "TaggerOwner": owner,
+            "TaggerCreated": created_time,
+        }
 
         # Compute missing tags
         from index import compute_missing_tags, tag_resource_qcs

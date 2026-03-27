@@ -29,6 +29,11 @@ LIGHTHOUSE_SNAPSHOT_EXTRA_TAGS = {
     "TaggerSourceInstance": "unknown",
 }
 
+# Regions where the Lighthouse API returns UnsupportedRegion
+_LIGHTHOUSE_UNSUPPORTED_REGIONS = {
+    "ap-chongqing",
+}
+
 
 def _list_all_lighthouse_instances(region: str):
     """List all Lighthouse instances via DescribeInstances (paginated)."""
@@ -102,13 +107,14 @@ def _list_all_lighthouse_snapshots(region: str):
 
 def enforce_lighthouse_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, int]:
     """Enforce tags on all Lighthouse instances in the given region."""
+    if region in _LIGHTHOUSE_UNSUPPORTED_REGIONS:
+        return 0, 0
+
     from index import compute_missing_tags, tag_resource_qcs
 
     instances = _list_all_lighthouse_instances(region)
     scanned = len(instances)
     enforced = 0
-
-    required = {**default_tags, **LIGHTHOUSE_EXTRA_TAGS}
 
     for inst in instances:
         ins_id = getattr(inst, "InstanceId", "")
@@ -122,6 +128,14 @@ def enforce_lighthouse_tags(region: str, default_tags: Dict[str, str]) -> Tuple[
             val = getattr(t, "Value", "") or getattr(t, "TagValue", "")
             if key:
                 existing_tags[key] = val
+
+        created_time = getattr(inst, "CreatedTime", "") or "unknown"
+        required = {
+            **default_tags,
+            **LIGHTHOUSE_EXTRA_TAGS,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": created_time,
+        }
 
         missing = compute_missing_tags(existing_tags, required)
         if not missing:
@@ -152,6 +166,9 @@ def enforce_lighthouse_tags(region: str, default_tags: Dict[str, str]) -> Tuple[
 
 def enforce_lighthouse_snapshot_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, int]:
     """Enforce tags on all Lighthouse snapshots in the given region."""
+    if region in _LIGHTHOUSE_UNSUPPORTED_REGIONS:
+        return 0, 0
+
     from index import compute_missing_tags, tag_resource_qcs
 
     snapshots = _list_all_lighthouse_snapshots(region)
@@ -172,10 +189,13 @@ def enforce_lighthouse_snapshot_tags(region: str, default_tags: Dict[str, str]) 
                 existing_tags[key] = val
 
         instance_id = getattr(snap, "InstanceId", "") or "unknown"
+        created_time = getattr(snap, "CreatedTime", "") or "unknown"
 
         required = {
             **default_tags,
             **LIGHTHOUSE_SNAPSHOT_EXTRA_TAGS,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": created_time,
             "TaggerSourceInstance": instance_id,
         }
 

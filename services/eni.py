@@ -76,10 +76,13 @@ def enforce_eni_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, in
 
         attachment = getattr(eni, "Attachment", None)
         instance_id = getattr(attachment, "InstanceId", "") if attachment else ""
+        created_time = getattr(eni, "CreatedTime", "") or "unknown"
 
         required = {
             **default_tags,
             **ENI_EXTRA_TAGS,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": created_time,
             "TaggerLinkedResource": instance_id if instance_id else "NONE",
         }
 

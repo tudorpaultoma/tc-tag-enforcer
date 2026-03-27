@@ -75,16 +75,19 @@ In the SCF function configuration, add:
 
 | Variable | Value | Notes |
 |----------|-------|-------|
-| `ENFORCE_REGIONS` | `eu-frankfurt,ap-singapore` | **Required** — comma-separated list |
+| `ENFORCE_REGIONS` | `eu-frankfurt,ap-singapore` | Optional — defaults to all 16 regions below |
 | `DEFAULT_TAGS` | `{}` | Optional — JSON object to override defaults |
 | `ENFORCE_SERVICES` | | Optional — comma-separated service filter |
+
+**Note**: If `ENFORCE_REGIONS` is not set, the enforcer will scan all major Tencent Cloud regions by default (see list below). This may increase execution time and cost for large accounts.
 
 ### Available Regions (Tencent Cloud International)
 
 ```
-eu-frankfurt, eu-moscow, ap-singapore, ap-bangkok, ap-jakarta,
-ap-mumbai, ap-seoul, ap-tokyo, na-siliconvalley, na-ashburn,
-sa-saopaulo
+ap-bangkok, ap-beijing, ap-chengdu, ap-chongqing, ap-guangzhou,
+ap-hongkong, ap-jakarta, ap-nanjing, ap-seoul,
+ap-shanghai, ap-singapore, ap-tokyo, eu-frankfurt,
+na-ashburn, na-siliconvalley, sa-saopaulo
 ```
 
 ## Step 5: Configure Timer Trigger

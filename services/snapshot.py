@@ -79,10 +79,13 @@ def enforce_snapshot_tags(region: str, default_tags: Dict[str, str]) -> Tuple[in
 
         disk_id = getattr(snap, "DiskId", "") or "unknown"
         disk_usage = getattr(snap, "DiskUsage", "") or "unknown"
+        created_time = getattr(snap, "CreatedTime", "") or getattr(snap, "CreateTime", "") or "unknown"
 
         required = {
             **default_tags,
             **SNAPSHOT_EXTRA_TAGS,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": created_time,
             "TaggerSourceDisk": disk_id,
             "TaggerDiskUsage": disk_usage.upper() if disk_usage else "unknown",
         }

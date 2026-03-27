@@ -105,7 +105,11 @@ def enforce_asg_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, in
             if key:
                 existing_tags[key] = val
 
-        missing = compute_missing_tags(existing_tags, default_tags)
+        missing = compute_missing_tags(existing_tags, {
+            **default_tags,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": getattr(grp, "CreatedTime", "") or "unknown",
+        })
         if not missing:
             continue
 
@@ -152,7 +156,11 @@ def enforce_lc_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, int
             if key:
                 existing_tags[key] = val
 
-        missing = compute_missing_tags(existing_tags, default_tags)
+        missing = compute_missing_tags(existing_tags, {
+            **default_tags,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": getattr(lc, "CreatedTime", "") or "unknown",
+        })
         if not missing:
             continue
 

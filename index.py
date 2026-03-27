@@ -29,7 +29,7 @@ Supported services (same scope as tc-tagger-function):
 - Auto Scaling launch configurations (asc-xxx)
 
 Author: Tudor Toma
-Version: 1.0.0
+Version: 1.2.1
 License: GPL-3.0
 """
 
@@ -73,10 +73,21 @@ from services.lighthouse import enforce_lighthouse_tags, enforce_lighthouse_snap
 # ---------------------------------------------------------------------------
 # Configuration from environment variables
 # ---------------------------------------------------------------------------
-# Comma-separated list of regions to scan (e.g. "eu-frankfurt,ap-singapore")
-ENFORCE_REGIONS = [
-    r.strip() for r in (os.getenv("ENFORCE_REGIONS") or "").split(",") if r.strip()
+# Default regions: all major Tencent Cloud regions
+# Override via environment variable ENFORCE_REGIONS (comma-separated)
+_DEFAULT_REGIONS = [
+    "ap-bangkok", "ap-beijing", "ap-chengdu", "ap-chongqing", "ap-guangzhou",
+    "ap-hongkong", "ap-jakarta", "ap-nanjing", "ap-seoul",
+    "ap-shanghai", "ap-singapore", "ap-tokyo", "eu-frankfurt",
+    "na-ashburn", "na-siliconvalley", "sa-saopaulo"
 ]
+
+ENFORCE_REGIONS_RAW = os.getenv("ENFORCE_REGIONS", "").strip()
+ENFORCE_REGIONS = (
+    [r.strip() for r in ENFORCE_REGIONS_RAW.split(",") if r.strip()]
+    if ENFORCE_REGIONS_RAW
+    else _DEFAULT_REGIONS
+)
 
 # Default tag set — applied when a key is missing from a resource.
 # Override via environment variable DEFAULT_TAGS (JSON object).
@@ -89,14 +100,18 @@ if _DEFAULT_TAGS_RAW:
         pass
 
 # Fallback: standard Tagger tag set matching tc-tagger-function defaults
+# NOTE: TaggerOwner and TaggerCreated are NOT in this dict — they are
+# extracted from each resource's real metadata by the service modules.
 if not DEFAULT_TAGS:
     DEFAULT_TAGS = {
-        "TaggerOwner":     "enforcer",
-        "TaggerCreated":   "enforced",
         "TaggerCanDelete": "YES",
         "TaggerTTL":       "3",
         "TaggerProject":   "n/a",
     }
+
+# Global services are scanned once (first region in list) not per-region.
+# CCN is global — the same CCNs appear regardless of which region you query.
+GLOBAL_SERVICES = {"ccn"}
 
 # Optional: comma-separated list of services to enforce.
 # If empty, all services are enforced.
@@ -274,12 +289,6 @@ def main_handler(event, context):
     Scans all supported services across configured regions and enforces
     that the Tagger* tag set is present on every resource.
     """
-    if not ENFORCE_REGIONS:
-        return {
-            "status": "error",
-            "error": "ENFORCE_REGIONS must be set (comma-separated region list)"
-        }
-
     cred = _build_cred()
     if not cred:
         return {
@@ -317,12 +326,22 @@ def main_handler(event, context):
         ("lighthouse_snapshot", enforce_lighthouse_snapshot_tags),
     ]
 
+    # Track which global services have already been scanned
+    global_done = set()
+
     for region in ENFORCE_REGIONS:
         region_results = {}
         for svc_key, handler in service_registry:
             # Skip if service filter is active and this service isn't included
             if ENFORCE_SERVICES and svc_key not in ENFORCE_SERVICES:
                 continue
+
+            # Global services: scan once using the first region, skip for rest
+            if svc_key in GLOBAL_SERVICES:
+                if svc_key in global_done:
+                    region_results[svc_key] = {"skipped": "global_already_scanned"}
+                    continue
+                global_done.add(svc_key)
 
             try:
                 scanned, enforced = handler(region, DEFAULT_TAGS)

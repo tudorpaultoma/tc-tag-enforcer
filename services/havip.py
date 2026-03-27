@@ -78,10 +78,13 @@ def enforce_havip_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, 
 
         subnet_id = getattr(havip, "SubnetId", "") or "unknown"
         vpc_id = getattr(havip, "VpcId", "") or "unknown"
+        created_time = getattr(havip, "CreatedTime", "") or "unknown"
 
         required = {
             **default_tags,
             **HAVIP_EXTRA_TAGS,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": created_time,
             "TaggerSubnet": subnet_id,
             "TaggerVpc": vpc_id,
         }

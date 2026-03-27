@@ -70,7 +70,11 @@ def enforce_tke_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, in
                 if key:
                     existing_tags[key] = val
 
-        missing = compute_missing_tags(existing_tags, default_tags)
+        missing = compute_missing_tags(existing_tags, {
+            **default_tags,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": getattr(cluster, "CreatedTime", "") or "unknown",
+        })
         if not missing:
             continue
 

@@ -76,10 +76,13 @@ def enforce_ccn_tags(region: str, default_tags: Dict[str, str]) -> Tuple[int, in
                 existing_tags[key] = val
 
         ccn_name = getattr(ccn, "CcnName", "") or "unknown"
+        created_time = getattr(ccn, "CreateTime", "") or "unknown"
 
         required = {
             **default_tags,
             **CCN_EXTRA_TAGS,
+            "TaggerOwner": "unknown",
+            "TaggerCreated": created_time,
             "TaggerCcnName": ccn_name,
         }
 

@@ -43,8 +43,8 @@ The enforcer applies the **same base tag set** as the tagger function. Tags are 
 
 | Tag Key | Default Value | Description |
 |---------|---------------|-------------|
-| `TaggerOwner` | `enforcer` | Resource owner |
-| `TaggerCreated` | `enforced` | Creation timestamp |
+| `TaggerOwner` | *(from resource metadata)* | Resource owner (CreatedBy or "unknown") |
+| `TaggerCreated` | *(from resource metadata)* | Creation timestamp (CreatedTime) |
 | `TaggerCanDelete` | `YES` | Safe to delete flag |
 | `TaggerTTL` | `3` | Time-to-live (days) |
 | `TaggerProject` | `n/a` | Project designation |
@@ -98,7 +98,7 @@ chmod +x deploy.sh
 
 | Variable | Required | Description | Example |
 |----------|----------|-------------|---------|
-| `ENFORCE_REGIONS` | **Yes** | Comma-separated regions to scan | `eu-frankfurt,ap-singapore` |
+| `ENFORCE_REGIONS` | No | Comma-separated regions to scan (defaults to all 16 regions) | `eu-frankfurt,ap-singapore` |
 | `DEFAULT_TAGS` | No | JSON override for default tags | `{"TaggerTTL":"7"}` |
 | `ENFORCE_SERVICES` | No | Comma-separated service filter | `cvm,clb,cbs` |
 
@@ -169,8 +169,6 @@ Override the default tag values via the `DEFAULT_TAGS` environment variable:
 
 ```json
 {
-  "TaggerOwner": "team-infra",
-  "TaggerCreated": "enforced",
   "TaggerCanDelete": "NO",
   "TaggerTTL": "30",
   "TaggerProject": "production"
