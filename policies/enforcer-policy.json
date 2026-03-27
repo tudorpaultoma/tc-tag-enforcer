@@ -1,0 +1,89 @@
+{
+  "version": "2.0",
+  "statement": [
+    {
+      "effect": "allow",
+      "action": [
+        "tag:TagResources",
+        "tag:DescribeResourceTagsByResourceIds",
+        "tag:DescribeResourceTagsByResourceIdsEx"
+      ],
+      "resource": [
+        "*"
+      ]
+    },
+    {
+      "effect": "allow",
+      "action": [
+        "cvm:DescribeInstances",
+        "cvm:DescribeSnapshots",
+        "cvm:DescribeAddresses"
+      ],
+      "resource": [
+        "*"
+      ]
+    },
+    {
+      "effect": "allow",
+      "action": [
+        "vpc:DescribeAddresses",
+        "vpc:DescribeNatGateways",
+        "vpc:DescribePrivateNatGateways",
+        "vpc:DescribeCcns",
+        "vpc:DescribeNetworkInterfaces",
+        "vpc:DescribeHaVips"
+      ],
+      "resource": [
+        "*"
+      ]
+    },
+    {
+      "effect": "allow",
+      "action": [
+        "clb:DescribeLoadBalancers"
+      ],
+      "resource": [
+        "*"
+      ]
+    },
+    {
+      "effect": "allow",
+      "action": [
+        "cbs:DescribeDisks",
+        "cbs:DescribeSnapshots"
+      ],
+      "resource": [
+        "*"
+      ]
+    },
+    {
+      "effect": "allow",
+      "action": [
+        "tke:DescribeClusters"
+      ],
+      "resource": [
+        "*"
+      ]
+    },
+    {
+      "effect": "allow",
+      "action": [
+        "as:DescribeAutoScalingGroups",
+        "as:DescribeLaunchConfigurations"
+      ],
+      "resource": [
+        "*"
+      ]
+    },
+    {
+      "effect": "allow",
+      "action": [
+        "lighthouse:DescribeInstances",
+        "lighthouse:DescribeSnapshots"
+      ],
+      "resource": [
+        "*"
+      ]
+    }
+  ]
+}
